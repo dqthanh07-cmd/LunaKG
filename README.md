@@ -4,6 +4,12 @@
 
 LunaKG là ứng dụng Windows để phát nhạc, xem video, xử lý watermark và lồng tiếng từ văn bản hoặc phụ đề.
 
+## Tải xuống
+
+**Phiên bản mới nhất: 1.0.0** · Windows x64
+
+[Tải bộ cài LunaKG-Setup.exe](https://github.com/dqthanh07-cmd/LunaKG/releases/download/v1.0.0/LunaKG-Setup.exe) · [Xem các bản phát hành](https://github.com/dqthanh07-cmd/LunaKG/releases)
+
 - **Trình phát** dùng LibVLC, có playlist, mục yêu thích, lời bài hát `.lrc`, EQ 10 dải và hẹn giờ ngủ.
 - **YouTube** hỗ trợ tìm kiếm, phát và tải qua `yt-dlp` và FFmpeg.
 - **Xóa watermark** hỗ trợ khoanh vùng, nhận diện theo thời gian và ba chế độ xử lý Siêu Tốc, Cân Bằng và AI.
