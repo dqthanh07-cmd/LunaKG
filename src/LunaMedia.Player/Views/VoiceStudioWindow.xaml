@@ -1,0 +1,786 @@
+<Window x:Class="LunaMedia.Player.Views.VoiceStudioWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Voice Studio — Giọng nói AI &amp; Lồng tiếng — LunaKG" Height="740" Width="1060"
+        MinWidth="900" MinHeight="640"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI, Segoe UI Variable Display, sans-serif"
+        Foreground="#F8FAFC">
+
+    <Window.Resources>
+        <!-- ProgressBar style supporting smooth animated IsIndeterminate shimmer via PART_GlowRect -->
+        <Style x:Key="VoiceProgressBarStyle" TargetType="{x:Type ProgressBar}" BasedOn="{StaticResource CelestialProgressBarStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid ClipToBounds="True">
+                            <Border x:Name="PART_Track"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4" />
+                            <Border x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    Background="{StaticResource StardustGoldGradientBrush}"
+                                    CornerRadius="4"
+                                    ClipToBounds="True">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="8" ShadowDepth="0" Opacity="0.7" />
+                                </Border.Effect>
+                                <Border x:Name="PART_GlowRect"
+                                        Width="140"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource StardustGoldGradientBrush}"
+                                        CornerRadius="4"
+                                        Visibility="Collapsed" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsIndeterminate" Value="True">
+                                <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                                <Setter TargetName="PART_Indicator" Property="Effect" Value="{x:Null}" />
+                                <Setter TargetName="PART_GlowRect" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Root Margin for DropShadow -->
+    <Grid Margin="16">
+        <Border x:Name="RootWindowBorder"
+                CornerRadius="24"
+                BorderBrush="{StaticResource GlassPrismBorderBrush}"
+                BorderThickness="1.2"
+                MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+            <Border.Background>
+                <RadialGradientBrush Center="0.35, 0.45" RadiusX="0.85" RadiusY="0.85">
+                    <GradientStop Color="#191438" Offset="0.0" />
+                    <GradientStop Color="#0F0C24" Offset="0.5" />
+                    <GradientStop Color="#070814" Offset="1.0" />
+                </RadialGradientBrush>
+            </Border.Background>
+
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="26" ShadowDepth="8" Opacity="0.85" />
+            </Border.Effect>
+
+            <Grid Margin="22,16,22,20">
+                <Grid.RowDefinitions>
+                    <!-- 0: Title Bar -->
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="12" />
+                    <!-- 2: Hardware & Engine Status Banner -->
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="12" />
+                    <!-- 4: Main 2-Column Body -->
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="12" />
+                    <!-- 6: Bottom Execution & Progress Bar -->
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- ===================================================== -->
+                <!-- 1. TOP WINDOW TITLE BAR                               -->
+                <!-- ===================================================== -->
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="34" Height="34" CornerRadius="17" Background="#16223F"
+                                BorderBrush="#38BDF8" BorderThickness="1.2" Margin="0,0,10,0">
+                            <TextBlock Text="◈" FontSize="16" Foreground="{StaticResource CyanBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="VOICE STUDIO — GIỌNG NÓI AI &amp; LỒNG TIẾNG" FontSize="14" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="Đọc văn bản, nhân bản giọng nói 3–10 giây &amp; lồng tiếng video tự động" FontSize="11"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="MinimizeButton" Style="{StaticResource GlassOrbButtonStyle}"
+                                Click="Minimize_Click" ToolTip="Thu nhỏ"
+                                AutomationProperties.Name="Thu nhỏ cửa sổ Voice Studio"
+                                Margin="0,0,6,0" Content="—" FontSize="12" />
+                        <Button x:Name="CloseButton" Style="{StaticResource GlassCloseButtonStyle}"
+                                Click="Close_Click" ToolTip="Đóng"
+                                AutomationProperties.Name="Đóng cửa sổ Voice Studio"
+                                Content="✕" FontSize="13" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- ===================================================== -->
+                <!-- 2. TOP HARDWARE & ENGINE BANNER                       -->
+                <!-- ===================================================== -->
+                <Border Grid.Row="2" Background="#12172B" BorderBrush="#2C3A63"
+                        BorderThickness="1" CornerRadius="12" Padding="12,9">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="HardwareSummaryText"
+                                           Text="⚡ Đang kiểm tra phần cứng &amp; các động cơ giọng nói..."
+                                           FontSize="11.5" FontWeight="Bold"
+                                           Foreground="#7DD3FC"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <Button x:Name="RefreshEnvButton"
+                                        Style="{StaticResource QueueActionButtonStyle}"
+                                        Content="Kiểm tra lại"
+                                        Click="RefreshEnvButton_Click"
+                                        Padding="8,2.5" FontSize="10" Margin="10,0,0,0"
+                                        AutomationProperties.Name="Kiểm tra lại môi trường Voice Studio"
+                                        ToolTip="Quét lại trạng thái phần cứng và các động cơ giọng nói" />
+                            </StackPanel>
+                            <TextBlock x:Name="EnvironmentDetailText"
+                                       Text="Mặc định ưu tiên xử lý cục bộ trên máy; chỉ kết nối mạng khi chọn Edge-TTS hoặc bấm cài đặt."
+                                       FontSize="10" Foreground="{StaticResource MutedBrush}"
+                                       TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <!-- 3 Engine Status Badges + Optional Install Buttons -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Piper Offline -->
+                            <Border Background="#0D1222" BorderBrush="#2A3352" BorderThickness="1"
+                                    CornerRadius="9" Padding="8,4" Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Piper Offline:" FontSize="10.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="PiperStatusBadgeText" Text="…" FontSize="10.5" FontWeight="Bold"
+                                               Foreground="#FDE68A" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    <Button x:Name="InstallPiperButton"
+                                            Style="{StaticResource QueueActionButtonStyle}"
+                                            Content="Cài đặt"
+                                            Click="InstallEngineButton_Click"
+                                            Tag="piper"
+                                            Visibility="Collapsed"
+                                            Padding="7,2" FontSize="10" Margin="6,0,0,0"
+                                            AutomationProperties.Name="Cài đặt Piper Offline"
+                                            ToolTip="Cài đặt gói piper-tts để chạy giọng nói Offline trên CPU" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- OmniVoice GPU -->
+                            <Border Background="#0D1222" BorderBrush="#2A3352" BorderThickness="1"
+                                    CornerRadius="9" Padding="8,4" Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="OmniVoice GPU:" FontSize="10.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="OmniVoiceStatusBadgeText" Text="…" FontSize="10.5" FontWeight="Bold"
+                                               Foreground="#FDE68A" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    <Button x:Name="InstallOmniVoiceButton"
+                                            Style="{StaticResource QueueActionButtonStyle}"
+                                            Content="Cài đặt"
+                                            Click="InstallEngineButton_Click"
+                                            Tag="omnivoice"
+                                            Visibility="Collapsed"
+                                            Padding="7,2" FontSize="10" Margin="6,0,0,0"
+                                            AutomationProperties.Name="Cài đặt OmniVoice AI"
+                                            ToolTip="Cài đặt gói omnivoice và soundfile để nhân bản giọng nói GPU CUDA" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Edge-TTS Online -->
+                            <Border Background="#0D1222" BorderBrush="#2A3352" BorderThickness="1"
+                                    CornerRadius="9" Padding="8,4">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Edge-TTS Trực tuyến:" FontSize="10.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="EdgeStatusBadgeText" Text="…" FontSize="10.5" FontWeight="Bold"
+                                               Foreground="#FDE68A" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    <Button x:Name="InstallEdgeButton"
+                                            Style="{StaticResource QueueActionButtonStyle}"
+                                            Content="Cài đặt"
+                                            Click="InstallEngineButton_Click"
+                                            Tag="edge"
+                                            Visibility="Collapsed"
+                                            Padding="7,2" FontSize="10" Margin="6,0,0,0"
+                                            AutomationProperties.Name="Cài đặt Edge-TTS"
+                                            ToolTip="Cài đặt gói edge-tts để đọc giọng Neural trực tuyến" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ===================================================== -->
+                <!-- 3. MAIN BODY: LEFT (CONTENT/DUB) & RIGHT (ENGINES)    -->
+                <!-- ===================================================== -->
+                <Grid Grid.Row="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="420" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT COLUMN: TEXT / SRT + VIDEO DUBBING -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Card 1: Text / SRT Input -->
+                        <Border Grid.Row="0" Background="{StaticResource GlassBackdropBrush}"
+                                BorderBrush="{StaticResource GlassBorderBrush}"
+                                BorderThickness="1" CornerRadius="16" Padding="14,12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="8" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="6" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0" LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button x:Name="LoadScriptButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="＋ Nạp .txt / .srt"
+                                                Click="LoadScriptButton_Click"
+                                                Padding="10,4.5" FontSize="11" Margin="0,0,6,0"
+                                                AutomationProperties.Name="Nạp tệp văn bản hoặc phụ đề SRT"
+                                                ToolTip="Mở tệp .txt hoặc phụ đề .srt UTF-8 để chuyển thành giọng nói" />
+                                        <Button x:Name="ClearTextButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="✕ Xóa chữ"
+                                                Click="ClearTextButton_Click"
+                                                Padding="10,4.5" FontSize="11"
+                                                AutomationProperties.Name="Xóa toàn bộ nội dung văn bản" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="✦ NỘI DUNG VĂN BẢN / PHỤ ĐỀ (.TXT / .SRT)"
+                                               FontSize="10.5" FontWeight="Bold"
+                                               Foreground="{StaticResource CyanBrush}"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <!-- Active SRT Mode Banner -->
+                                <Border x:Name="SrtFileBanner" Grid.Row="1"
+                                        Background="#13223C" BorderBrush="#38BDF8"
+                                        BorderThickness="1" CornerRadius="8" Padding="9,5"
+                                        Margin="0,8,0,0" Visibility="Collapsed">
+                                    <DockPanel LastChildFill="True">
+                                        <Button x:Name="ClearSrtButton" DockPanel.Dock="Right"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="✕ Tắt khớp .srt"
+                                                Click="ClearSrtButton_Click"
+                                                Padding="7,2" FontSize="10"
+                                                AutomationProperties.Name="Tắt chế độ phụ đề SRT" />
+                                        <TextBlock x:Name="SrtFileBannerText"
+                                                   Text="Đang đọc theo mốc thời gian tệp phụ đề .srt"
+                                                   FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="#E0F2FE" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Multi-line Script TextBox -->
+                                <Border Grid.Row="3" Background="#0D1222" BorderBrush="#2E3B61"
+                                        BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                    <Grid>
+                                        <TextBlock x:Name="ScriptPlaceholderText"
+                                                   Text="Nhập hoặc dán đoạn văn bản cần đọc tại đây, hoặc bấm '＋ Nạp .txt / .srt' để đọc phụ đề khớp đúng mốc thời gian..."
+                                                   FontSize="12" Foreground="#64748B" TextWrapping="Wrap"
+                                                   IsHitTestVisible="False" />
+                                        <TextBox x:Name="ScriptTextBox"
+                                                 Background="Transparent" BorderThickness="0"
+                                                 Foreground="#F8FAFC" CaretBrush="#38BDF8"
+                                                 SelectionBrush="#38BDF8"
+                                                 FontSize="12.5" AcceptsReturn="True"
+                                                 TextWrapping="Wrap"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 HorizontalScrollBarVisibility="Disabled"
+                                                 AutomationProperties.Name="Ô nhập nội dung văn bản cần chuyển thành giọng nói"
+                                                 TextChanged="ScriptTextBox_TextChanged" />
+                                    </Grid>
+                                </Border>
+
+                                <DockPanel Grid.Row="5" LastChildFill="True">
+                                    <TextBlock x:Name="ScriptStatsText"
+                                               Text="0 ký tự · Chế độ xuất âm thanh (.wav / .mp3)"
+                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card 2: Optional Video Dubbing -->
+                        <Border Grid.Row="2" Background="{StaticResource GlassBackdropBrush}"
+                                BorderBrush="{StaticResource GlassBorderBrush}"
+                                BorderThickness="1" CornerRadius="16" Padding="14,12">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button x:Name="BrowseVideoButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="Chọn Video..."
+                                                Click="BrowseVideoButton_Click"
+                                                Padding="10,4.5" FontSize="11"
+                                                AutomationProperties.Name="Chọn tệp video để lồng tiếng" />
+                                        <Button x:Name="ClearVideoButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="✕ Bỏ chọn"
+                                                Click="ClearVideoButton_Click"
+                                                IsEnabled="False"
+                                                Padding="9,4.5" FontSize="11" Margin="6,0,0,0"
+                                                AutomationProperties.Name="Bỏ chọn video lồng tiếng" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="✦ LỒNG TIẾNG VIDEO (TÙY CHỌN)"
+                                               FontSize="10.5" FontWeight="Bold"
+                                               Foreground="{StaticResource GoldLightBrush}"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <Border Background="#0D1222" BorderBrush="#26314F"
+                                        BorderThickness="1" CornerRadius="8" Padding="9,6" Margin="0,8,0,8">
+                                    <TextBlock x:Name="VideoPathText"
+                                               Text="Chưa chọn video (để trống để xuất tệp âm thanh .wav / .mp3)."
+                                               FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Border>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <RadioButton x:Name="ReplaceAudioRadio"
+                                                     Style="{StaticResource CelestialRadioButtonStyle}"
+                                                     GroupName="VideoMixModeGroup"
+                                                     IsChecked="True" IsEnabled="False"
+                                                     Checked="MixModeRadio_Changed"
+                                                     Margin="0,0,12,0"
+                                                     AutomationProperties.Name="Thay tiếng gốc hoàn toàn">
+                                            <TextBlock Text="Thay tiếng gốc" FontSize="11.5" />
+                                        </RadioButton>
+                                        <RadioButton x:Name="DuckAudioRadio"
+                                                     Style="{StaticResource CelestialRadioButtonStyle}"
+                                                     GroupName="VideoMixModeGroup"
+                                                     IsEnabled="False"
+                                                     Checked="MixModeRadio_Changed"
+                                                     AutomationProperties.Name="Trộn đè lên âm nền gốc">
+                                            <TextBlock Text="Trộn đè nền gốc" FontSize="11.5" />
+                                        </RadioButton>
+                                    </StackPanel>
+
+                                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="36" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0" Text="Âm nền gốc:" FontSize="10.5"
+                                                   Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                        <Slider x:Name="OrigVolumeSlider" Grid.Column="2"
+                                                Style="{StaticResource StardustSliderStyle}"
+                                                IsMoveToPointEnabled="True"
+                                                Minimum="0" Maximum="100" Value="20"
+                                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                                IsEnabled="False" VerticalAlignment="Center"
+                                                AutomationProperties.Name="Mức âm lượng nền gốc của video"
+                                                ValueChanged="OrigVolumeSlider_ValueChanged" />
+                                        <TextBlock x:Name="OrigVolumeText" Grid.Column="4"
+                                                   Text="20%" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource CyanBrush}"
+                                                   TextAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- RIGHT COLUMN: ENGINES, PROFILES & PARAMETERS -->
+                    <Border Grid.Column="2" Background="{StaticResource GlassBackdropBrush}"
+                            BorderBrush="{StaticResource GlassBorderBrush}"
+                            BorderThickness="1" CornerRadius="16" Padding="14,12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,0,4,0">
+                                <TextBlock Text="✦ CHỌN ĐỘNG CƠ GIỌNG NÓI" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}" Margin="0,0,0,8" />
+
+                                <!-- ENGINE 1: PIPER ONNX -->
+                                <Border Background="#12172B" BorderBrush="#26314F"
+                                        BorderThickness="1" CornerRadius="11" Padding="10,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <RadioButton x:Name="PiperEngineRadio"
+                                                     Style="{StaticResource CelestialRadioButtonStyle}"
+                                                     GroupName="VoiceEngineGroup"
+                                                     IsChecked="True"
+                                                     Checked="EngineRadio_Checked"
+                                                     AutomationProperties.Name="Động cơ Piper ONNX Offline">
+                                            <TextBlock Text="Piper ONNX (Offline · CPU siêu nhanh)"
+                                                       FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        </RadioButton>
+
+                                        <Grid x:Name="PiperOptionsPanel" Margin="24,7,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Giọng đọc:" FontSize="10.5"
+                                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            <ComboBox x:Name="PiperVoiceComboBox" Grid.Column="2"
+                                                      Style="{StaticResource ObsidianComboBoxStyle}"
+                                                      Height="27" FontSize="11"
+                                                      AutomationProperties.Name="Chọn giọng đọc Piper"
+                                                      ToolTip="Giọng Piper được tải về máy ở lần dùng đầu tiên (khoảng 60–110 MB mỗi giọng)">
+                                                <ComboBoxItem Content="Tiếng Việt — Vais1000 (Tự nhiên)" Tag="vi_VN-vais1000-medium" IsSelected="True" />
+                                                <ComboBoxItem Content="Tiếng Việt — 25h Single (Nhẹ)" Tag="vi_VN-25hours_single-low" />
+                                                <ComboBoxItem Content="English US — Kristin (Nữ)" Tag="en_US-kristin-medium" />
+                                                <ComboBoxItem Content="English US — Norman (Nam)" Tag="en_US-norman-medium" />
+                                                <ComboBoxItem Content="English US — Joe (Nam)" Tag="en_US-joe-medium" />
+                                                <ComboBoxItem Content="English UK — Cori (Nữ · chất lượng cao)" Tag="en_GB-cori-high" />
+                                                <ComboBoxItem Content="English UK — Alba (Nữ · giọng Scotland)" Tag="en_GB-alba-medium" />
+                                            </ComboBox>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ENGINE 2: OMNIVOICE AI -->
+                                <Border Background="#12172B" BorderBrush="#26314F"
+                                        BorderThickness="1" CornerRadius="11" Padding="10,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <RadioButton x:Name="OmniVoiceEngineRadio"
+                                                     Style="{StaticResource CelestialRadioButtonStyle}"
+                                                     GroupName="VoiceEngineGroup"
+                                                     Checked="EngineRadio_Checked"
+                                                     AutomationProperties.Name="Động cơ OmniVoice AI GPU">
+                                            <TextBlock Text="OmniVoice AI (Offline · GPU CUDA · Clone 3–10s)"
+                                                       FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        </RadioButton>
+
+                                        <StackPanel x:Name="OmniVoiceOptionsPanel" Margin="24,8,0,0" IsEnabled="False">
+                                            <TextBlock Text="Mô tả giọng (Voice Design):" FontSize="10.5"
+                                                       Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4" />
+                                            <Border Background="#0D1222" BorderBrush="#2E3B61"
+                                                    BorderThickness="1" CornerRadius="7" Padding="7,4" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <TextBlock x:Name="VoiceDesignPlaceholder"
+                                                               Text="Vd: Giọng nữ ấm áp, nói rõ ràng, tốc độ vừa..."
+                                                               FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center"
+                                                               IsHitTestVisible="False" />
+                                                    <TextBox x:Name="VoiceDesignBox"
+                                                             Background="Transparent" BorderThickness="0"
+                                                             Foreground="#F8FAFC" CaretBrush="#38BDF8"
+                                                             FontSize="11" VerticalAlignment="Center"
+                                                             AutomationProperties.Name="Mô tả phong cách giọng nói cho OmniVoice"
+                                                             TextChanged="VoiceDesignBox_TextChanged" />
+                                                </Grid>
+                                            </Border>
+
+                                            <TextBlock Text="Hồ sơ giọng mẫu (Zero-shot Voice Clone):" FontSize="10.5"
+                                                       FontWeight="SemiBold" Foreground="{StaticResource GoldLightBrush}"
+                                                       Margin="0,0,0,5" />
+
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="ProfileComboBox" Grid.Column="0"
+                                                          Style="{StaticResource ObsidianComboBoxStyle}"
+                                                          Height="27" FontSize="11"
+                                                          AutomationProperties.Name="Chọn hồ sơ giọng mẫu đã lưu"
+                                                          SelectionChanged="ProfileComboBox_SelectionChanged" />
+                                                <Button x:Name="DeleteProfileButton" Grid.Column="2"
+                                                        Style="{StaticResource QueueActionButtonStyle}"
+                                                        Content="✕ Xóa"
+                                                        Click="DeleteProfileButton_Click"
+                                                        IsEnabled="False"
+                                                        Padding="8,3" FontSize="10.5"
+                                                        AutomationProperties.Name="Xóa hồ sơ giọng mẫu đang chọn"
+                                                        ToolTip="Xóa hồ sơ giọng mẫu đã chọn" />
+                                            </Grid>
+
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="4" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="4" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="#0D1222" BorderBrush="#26314F"
+                                                        BorderThickness="1" CornerRadius="7" Padding="7,4">
+                                                    <TextBlock x:Name="RefAudioPathText"
+                                                               Text="Chưa chọn file mẫu (.wav/.mp3)"
+                                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Button x:Name="BrowseRefAudioButton" Grid.Column="2"
+                                                        Style="{StaticResource QueueActionButtonStyle}"
+                                                        Content="Chọn mẫu..."
+                                                        Click="BrowseRefAudioButton_Click"
+                                                        Padding="8,3" FontSize="10.5"
+                                                        AutomationProperties.Name="Chọn tệp âm thanh giọng mẫu 3 đến 15 giây" />
+                                                <Button x:Name="RecordRefAudioButton" Grid.Column="4"
+                                                        Style="{StaticResource QueueActionButtonStyle}"
+                                                        Content="Ghi âm"
+                                                        Click="RecordRefAudioButton_Click"
+                                                        Padding="8,3" FontSize="10.5"
+                                                        AutomationProperties.Name="Ghi âm giọng mẫu từ micro"
+                                                        ToolTip="Thu giọng mẫu từ micro, tối đa 15 giây" />
+                                                <Button x:Name="ClearRefAudioButton" Grid.Column="6"
+                                                        Style="{StaticResource QueueActionButtonStyle}"
+                                                        Content="✕"
+                                                        Click="ClearRefAudioButton_Click"
+                                                        IsEnabled="False"
+                                                        Padding="6,3" FontSize="10.5"
+                                                        AutomationProperties.Name="Bỏ chọn tệp giọng mẫu" />
+                                            </Grid>
+
+                                            <Border Background="#0D1222" BorderBrush="#2E3B61"
+                                                    BorderThickness="1" CornerRadius="7" Padding="7,4" Margin="0,0,0,6">
+                                                <Grid>
+                                                    <TextBlock x:Name="RefTextPlaceholder"
+                                                               Text="Câu mẫu nói trong file ghi âm (khuyến nghị)..."
+                                                               FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center"
+                                                               IsHitTestVisible="False" />
+                                                    <TextBox x:Name="RefTextBox"
+                                                             Background="Transparent" BorderThickness="0"
+                                                             Foreground="#F8FAFC" CaretBrush="#38BDF8"
+                                                             FontSize="11" VerticalAlignment="Center"
+                                                             AutomationProperties.Name="Câu mẫu tương ứng với tệp âm thanh tham chiếu"
+                                                             TextChanged="RefTextBox_TextChanged" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="6" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="#0D1222" BorderBrush="#2E3B61"
+                                                        BorderThickness="1" CornerRadius="7" Padding="7,4">
+                                                    <Grid>
+                                                        <TextBlock x:Name="ProfileNamePlaceholder"
+                                                                   Text="Tên hồ sơ mới để lưu..."
+                                                                   FontSize="10.5" Foreground="#64748B" VerticalAlignment="Center"
+                                                                   IsHitTestVisible="False" />
+                                                        <TextBox x:Name="ProfileNameBox"
+                                                                 Background="Transparent" BorderThickness="0"
+                                                                 Foreground="#F8FAFC" CaretBrush="#38BDF8"
+                                                                 FontSize="11" VerticalAlignment="Center"
+                                                                 AutomationProperties.Name="Tên hồ sơ giọng mẫu mới"
+                                                                 TextChanged="ProfileNameBox_TextChanged" />
+                                                    </Grid>
+                                                </Border>
+                                                <Button x:Name="SaveProfileButton" Grid.Column="2"
+                                                        Style="{StaticResource QueueActionButtonStyle}"
+                                                        Content="＋ Lưu hồ sơ"
+                                                        Click="SaveProfileButton_Click"
+                                                        Padding="9,3" FontSize="10.5"
+                                                        AutomationProperties.Name="Lưu hồ sơ giọng mẫu"
+                                                        ToolTip="Lưu tệp mẫu và câu mẫu thành hồ sơ dùng lại cho lần sau" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ENGINE 3: EDGE-TTS (ONLINE) -->
+                                <Border Background="#12172B" BorderBrush="#26314F"
+                                        BorderThickness="1" CornerRadius="11" Padding="10,9" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <DockPanel LastChildFill="True">
+                                            <Border DockPanel.Dock="Right" Background="#241D12" BorderBrush="#7AF6C86E"
+                                                    BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
+                                                <TextBlock Text="Trực tuyến" FontSize="9.5" FontWeight="Bold"
+                                                           Foreground="{StaticResource GoldLightBrush}" />
+                                            </Border>
+                                            <RadioButton x:Name="EdgeEngineRadio"
+                                                         Style="{StaticResource CelestialRadioButtonStyle}"
+                                                         GroupName="VoiceEngineGroup"
+                                                         Checked="EngineRadio_Checked"
+                                                         AutomationProperties.Name="Động cơ Edge-TTS Trực tuyến">
+                                                <TextBlock Text="Edge-TTS (Neural tự nhiên · Cần Internet)"
+                                                           FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            </RadioButton>
+                                        </DockPanel>
+
+                                        <Grid x:Name="EdgeOptionsPanel" Margin="24,7,0,0" IsEnabled="False">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Giọng Neural:" FontSize="10.5"
+                                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            <ComboBox x:Name="EdgeVoiceComboBox" Grid.Column="2"
+                                                      Style="{StaticResource ObsidianComboBoxStyle}"
+                                                      Height="27" FontSize="11"
+                                                      AutomationProperties.Name="Chọn giọng đọc Edge-TTS">
+                                                <ComboBoxItem Content="Tiếng Việt — Hoài My (Nữ)" Tag="vi-VN-HoaiMyNeural" IsSelected="True" />
+                                                <ComboBoxItem Content="Tiếng Việt — Nam Minh (Nam)" Tag="vi-VN-NamMinhNeural" />
+                                                <ComboBoxItem Content="English US — Ava (Female · đọc được Việt + Anh)" Tag="en-US-AvaMultilingualNeural" />
+                                                <ComboBoxItem Content="English US — Andrew (Male · đọc được Việt + Anh)" Tag="en-US-AndrewMultilingualNeural" />
+                                                <ComboBoxItem Content="English US — Emma (Female · đọc được Việt + Anh)" Tag="en-US-EmmaMultilingualNeural" />
+                                                <ComboBoxItem Content="English US — Brian (Male · đọc được Việt + Anh)" Tag="en-US-BrianMultilingualNeural" />
+                                                <ComboBoxItem Content="English US — Jenny (Female)" Tag="en-US-JennyNeural" />
+                                                <ComboBoxItem Content="English US — Aria (Female)" Tag="en-US-AriaNeural" />
+                                                <ComboBoxItem Content="English US — Guy (Male)" Tag="en-US-GuyNeural" />
+                                                <ComboBoxItem Content="English UK — Sonia (Female)" Tag="en-GB-SoniaNeural" />
+                                                <ComboBoxItem Content="English UK — Ryan (Male)" Tag="en-GB-RyanNeural" />
+                                                <ComboBoxItem Content="English AU — Natasha (Female)" Tag="en-AU-NatashaNeural" />
+                                                <ComboBoxItem Content="日本語 — Nanami (Female)" Tag="ja-JP-NanamiNeural" />
+                                                <ComboBoxItem Content="한국어 — SunHi (Female)" Tag="ko-KR-SunHiNeural" />
+                                            </ComboBox>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- VOICE PARAMETERS CARD -->
+                                <Border Background="#15122B" BorderBrush="#352D5E"
+                                        BorderThickness="1" CornerRadius="11" Padding="11,9">
+                                    <StackPanel>
+                                        <TextBlock Text="✦ TÙY CHỈNH TỐC ĐỘ &amp; CAO ĐỘ" FontSize="10" FontWeight="Bold"
+                                                   Foreground="{StaticResource CyanBrush}" Margin="0,0,0,8" />
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="46" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Tốc độ:" FontSize="11"
+                                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            <Slider x:Name="SpeedSlider" Grid.Column="1"
+                                                    Style="{StaticResource StardustSliderStyle}"
+                                                    IsMoveToPointEnabled="True"
+                                                    Minimum="0.5" Maximum="2.0" Value="1.0"
+                                                    TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="Tốc độ đọc giọng nói"
+                                                    ValueChanged="SpeedSlider_ValueChanged" />
+                                            <TextBlock x:Name="SpeedValueText" Grid.Column="2"
+                                                       Text="1.00x" FontSize="11" FontWeight="Bold"
+                                                       Foreground="#F8FAFC" TextAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="46" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Cao độ:" FontSize="11"
+                                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                            <Slider x:Name="PitchSlider" Grid.Column="1"
+                                                    Style="{StaticResource StardustSliderStyle}"
+                                                    IsMoveToPointEnabled="True"
+                                                    Minimum="-20" Maximum="20" Value="0"
+                                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                                    IsEnabled="False" VerticalAlignment="Center"
+                                                    AutomationProperties.Name="Cao độ giọng nói Edge-TTS"
+                                                    ToolTip="Điều chỉnh cao độ giọng nói (-20 Hz đến +20 Hz, hỗ trợ cho Edge-TTS)"
+                                                    ValueChanged="PitchSlider_ValueChanged" />
+                                            <TextBlock x:Name="PitchValueText" Grid.Column="2"
+                                                       Text="+0 Hz" FontSize="11" FontWeight="Bold"
+                                                       Foreground="#F8FAFC" TextAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- ===================================================== -->
+                <!-- 4. BOTTOM EXECUTION & PROGRESS BAR                    -->
+                <!-- ===================================================== -->
+                <Border Grid.Row="6" Background="{StaticResource GlassBackdropBrush}"
+                        BorderBrush="{StaticResource GlassBorderBrush}"
+                        BorderThickness="1" CornerRadius="16" Padding="16,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="PreviewOutputButton"
+                                        Style="{StaticResource QueueActionButtonStyle}"
+                                        Content="▶ Nghe thử"
+                                        Click="PreviewOutputButton_Click"
+                                        IsEnabled="False"
+                                        Padding="11,8" FontSize="11.5" Margin="0,0,8,0"
+                                        AutomationProperties.Name="Nghe thử tệp vừa tạo"
+                                        ToolTip="Phát thử tệp âm thanh hoặc video vừa tạo trong LunaMedia" />
+
+                                <Button x:Name="AddToPlaylistButton"
+                                        Style="{StaticResource QueueActionButtonStyle}"
+                                        Content="＋ Thêm vào danh sách phát"
+                                        Click="AddToPlaylistButton_Click"
+                                        IsEnabled="False"
+                                        Padding="11,8" FontSize="11.5" Margin="0,0,8,0"
+                                        AutomationProperties.Name="Thêm tệp vừa tạo vào danh sách phát"
+                                        ToolTip="Thêm tệp âm thanh/video vừa tạo vào danh sách phát chính" />
+
+                                <Button x:Name="CancelButton"
+                                        Content="✕ Hủy"
+                                        Click="CancelButton_Click"
+                                        Visibility="Collapsed"
+                                        Background="#4C152B"
+                                        BorderBrush="#F43F5E"
+                                        Foreground="#FFF1F2"
+                                        FontWeight="SemiBold" FontSize="12"
+                                        Padding="13,8" Margin="0,0,8,0"
+                                        AutomationProperties.Name="Hủy tiến trình đang chạy" />
+
+                                <Button x:Name="StartButton"
+                                        Content="✦ BẮT ĐẦU TẠO GIỌNG"
+                                        Click="StartButton_Click"
+                                        Background="{StaticResource PearlMoonBrush}"
+                                        Foreground="#0F172A"
+                                        FontWeight="Bold" FontSize="12"
+                                        Padding="16,8.5" BorderThickness="0"
+                                        AutomationProperties.Name="Bắt đầu tạo giọng nói hoặc lồng tiếng video">
+                                    <Button.Effect>
+                                        <DropShadowEffect Color="#38BDF8" BlurRadius="12" ShadowDepth="0" Opacity="0.8" />
+                                    </Button.Effect>
+                                </Button>
+                            </StackPanel>
+
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="TRẠNG THÁI:" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock x:Name="StatusText" Text="Sẵn sàng."
+                                           FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource CyanBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ProgressBar x:Name="ProgressBar" Grid.Row="2"
+                                     Style="{StaticResource VoiceProgressBarStyle}"
+                                     Minimum="0" Maximum="100" Value="0" Height="8" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,12 @@
+# Các gói tùy chọn cho LunaMedia Voice Studio (chỉ cài theo yêu cầu người dùng)
+# 1. Piper ONNX (Offline · CPU siêu nhanh)
+piper-tts>=1.2.0
+
+# 2. Edge-TTS (Trực tuyến · Giọng Neural tự nhiên)
+edge-tts>=6.1.0
+
+# 3. Đọc/ghi âm thanh WAV/FLAC chất lượng cao
+soundfile>=0.12.1
+
+# 4. OmniVoice (Apache 2.0 · Offline GPU CUDA · Zero-shot Clone & Voice Design)
+omnivoice>=0.1.0

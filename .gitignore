@@ -1,0 +1,38 @@
+# .NET, IDE và file build
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+/dist/
+/graphify-out/
+
+# Python và báo cáo sinh tự động
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+TestResults/
+/tests/reports/
+
+# Mã nguồn và dữ liệu mô hình tải về trên máy
+/tools/watermark_remover/ProPainter/
+/tools/watermark_remover/models/
+/tools/voice_studio/models/
+*.onnx
+*.pth
+*.safetensors
+*.part
+
+# Cấu hình, thông tin xác thực và dữ liệu cá nhân cục bộ
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+playlist_state.json
+*.log

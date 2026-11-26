@@ -1,0 +1,1526 @@
+<Application x:Class="LunaMedia.Player.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <!-- ================================================================= -->
+        <!-- LUNAR OBSIDIAN FLUENT — DESIGN TOKENS & COLOR PALETTE             -->
+        <!-- ================================================================= -->
+
+        <!-- Base palette colors (preserves all legacy color keys) -->
+        <Color x:Key="CosmicVoidColor">#080B16</Color>
+        <Color x:Key="DeepSpaceColor">#0D1120</Color>
+        <Color x:Key="AmethystNightColor">#111626</Color>
+        <Color x:Key="CelestialVioletColor">#A855F7</Color>
+        <Color x:Key="CelestialCyanColor">#38BDF8</Color>
+        <Color x:Key="PearlLuminousColor">#F8FAFC</Color>
+
+        <!-- Concept A semantic color tokens -->
+        <Color x:Key="ObsidianElevatedColor">#171E33</Color>
+        <Color x:Key="ObsidianBorderColor">#2A3352</Color>
+        <Color x:Key="GoldAccentColor">#F6C86E</Color>
+        <Color x:Key="GoldLightColor">#FDE68A</Color>
+        <Color x:Key="RoseHeartColor">#F472B6</Color>
+
+        <!-- ================================================================= -->
+        <!-- LEGACY & COMPATIBLE SOLID BRUSHES (MainWindow & WatermarkRemover) -->
+        <!-- ================================================================= -->
+        <SolidColorBrush x:Key="WindowBrush" Color="{StaticResource CosmicVoidColor}" />
+        <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource AmethystNightColor}" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#94A3B8" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#C084FC" />
+        <SolidColorBrush x:Key="CyanBrush" Color="#38BDF8" />
+        <SolidColorBrush x:Key="PearlBrush" Color="#F8FAFC" />
+        <SolidColorBrush x:Key="GlassBorderBrush" Color="#2A3352" />
+        <SolidColorBrush x:Key="GlassBackdropBrush" Color="#D9111626" />
+
+        <!-- ================================================================= -->
+        <!-- CONCEPT A — LUNAR OBSIDIAN FLUENT BRUSHES                         -->
+        <!-- ================================================================= -->
+        <LinearGradientBrush x:Key="ObsidianWindowBrush" StartPoint="0.0,0.0" EndPoint="1.0,1.0">
+            <GradientStop Color="#0D1224" Offset="0.0" />
+            <GradientStop Color="#080B16" Offset="0.52" />
+            <GradientStop Color="#0A0E1C" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="ObsidianSidebarBrush" Color="#EB0B0F1D" />
+        <SolidColorBrush x:Key="ObsidianSurfaceBrush" Color="#D9111626" />
+        <SolidColorBrush x:Key="ObsidianCardBrush" Color="#E013192B" />
+        <SolidColorBrush x:Key="ObsidianCardBorderBrush" Color="#26314F" />
+        <SolidColorBrush x:Key="ObsidianDockBrush" Color="#F50A0E1B" />
+        <SolidColorBrush x:Key="ObsidianElevatedBrush" Color="{StaticResource ObsidianElevatedColor}" />
+        <SolidColorBrush x:Key="ObsidianHoverBrush" Color="#1A223A" />
+        <SolidColorBrush x:Key="SubtleBorderBrush" Color="#1D253E" />
+
+        <!-- Champagne Starlight Gold & Accent Brushes -->
+        <SolidColorBrush x:Key="GoldAccentBrush" Color="{StaticResource GoldAccentColor}" />
+        <SolidColorBrush x:Key="GoldLightBrush" Color="{StaticResource GoldLightColor}" />
+        <SolidColorBrush x:Key="RoseHeartBrush" Color="{StaticResource RoseHeartColor}" />
+
+        <LinearGradientBrush x:Key="GoldPillBackgroundBrush" StartPoint="0.0,0.0" EndPoint="1.0,1.0">
+            <GradientStop Color="#2D2618" Offset="0.0" />
+            <GradientStop Color="#1F1C18" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="GoldPillBorderBrush" Color="#7AF6C86E" />
+
+        <!-- Luminous Pearl Gradient Brush (Play Medallion & Primary CTA) -->
+        <LinearGradientBrush x:Key="PearlMoonBrush" StartPoint="0.1,0.0" EndPoint="0.9,1.0">
+            <GradientStop Color="#FFFFFF" Offset="0.0" />
+            <GradientStop Color="#F1F5F9" Offset="0.3" />
+            <GradientStop Color="#E0F2FE" Offset="0.68" />
+            <GradientStop Color="#FEF3C7" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- Stardust Spectrum Gradient Brush (Cyan -> Violet) -->
+        <LinearGradientBrush x:Key="StardustGradientBrush" StartPoint="0.0,0.5" EndPoint="1.0,0.5">
+            <GradientStop Color="#38BDF8" Offset="0.0" />
+            <GradientStop Color="#818CF8" Offset="0.5" />
+            <GradientStop Color="#A855F7" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- Stardust Gold Gradient Brush (Cyan -> Violet -> Starlight Gold) -->
+        <LinearGradientBrush x:Key="StardustGoldGradientBrush" StartPoint="0.0,0.5" EndPoint="1.0,0.5">
+            <GradientStop Color="#38BDF8" Offset="0.0" />
+            <GradientStop Color="#A855F7" Offset="0.56" />
+            <GradientStop Color="#F6C86E" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- Glass Prism Surface Brush (Refreshed to Lunar Obsidian) -->
+        <LinearGradientBrush x:Key="GlassPrismBrush" StartPoint="0.0,0.0" EndPoint="1.0,1.0">
+            <GradientStop Color="#1A223A" Offset="0.0" />
+            <GradientStop Color="#12182A" Offset="0.6" />
+            <GradientStop Color="#0D1120" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- Glass Prism Refractive Border Brush (Hairline Luminous Obsidian) -->
+        <LinearGradientBrush x:Key="GlassPrismBorderBrush" StartPoint="0.0,0.0" EndPoint="1.0,1.0">
+            <GradientStop Color="#7338BDF8" Offset="0.0" />
+            <GradientStop Color="#334161" Offset="0.45" />
+            <GradientStop Color="#59A855F7" Offset="0.78" />
+            <GradientStop Color="#66F6C86E" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- Lake Wave Water Gradient Brush -->
+        <LinearGradientBrush x:Key="LakeWaterGradientBrush" StartPoint="0.5,0.0" EndPoint="0.5,1.0">
+            <GradientStop Color="#182340" Offset="0.0" />
+            <GradientStop Color="#0D1120" Offset="0.68" />
+            <GradientStop Color="#080B16" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- ================================================================= -->
+        <!-- TOOLTIP STYLE (Dark Obsidian Fluent)                              -->
+        <!-- ================================================================= -->
+        <Style TargetType="{x:Type ToolTip}">
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="Background" Value="#F2101526" />
+            <Setter Property="BorderBrush" Value="#334161" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToolTip}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="3" Opacity="0.65" />
+                            </Border.Effect>
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================= -->
+        <!-- SCROLLBAR TEMPLATE (Minimalist Obsidian Crystal Scrollbar)        -->
+        <!-- ================================================================= -->
+        <Style x:Key="CrystalScrollBarThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Border x:Name="ThumbBorder" Background="#334163" CornerRadius="3.5" Margin="1.5" Opacity="0.65" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Opacity" Value="0.95" />
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#38BDF8" />
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbBorder" Property="Opacity" Value="1.0" />
+                                <Setter TargetName="ThumbBorder" Property="Background" Value="#A855F7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False" />
+            <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
+            <Setter Property="Width" Value="7" />
+            <Setter Property="MinWidth" Value="7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent" SnapsToDevicePixels="True">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource CrystalScrollBarThumb}" />
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="Height" Value="7" />
+                    <Setter Property="MinHeight" Value="7" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Background="Transparent" SnapsToDevicePixels="True">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource CrystalScrollBarThumb}" />
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ================================================================= -->
+        <!-- BASE & LEGACY BUTTON STYLES                                       -->
+        <!-- ================================================================= -->
+
+        <!-- Default Button Style: Frosted Obsidian Glass Button -->
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="Background" Value="{StaticResource GlassPrismBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="ButtonBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="11"
+                                    Margin="-2"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1E2742" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#38BDF8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#11172A" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#7DD3FC" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Glass Orb Button Style (Round Obsidian Control for Transport & Window Chrome) -->
+        <Style x:Key="GlassOrbButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#CBD5E1" />
+            <Setter Property="Background" Value="#141A2D" />
+            <Setter Property="BorderBrush" Value="#2A3352" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="GlowBorder" CornerRadius="99" Background="#2638BDF8" Opacity="0" IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <BlurEffect Radius="10" />
+                                </Border.Effect>
+                            </Border>
+                            <Border x:Name="ButtonBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="99">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="99"
+                                    Margin="-2"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1E2844" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#38BDF8" />
+                                <Setter TargetName="GlowBorder" Property="Opacity" Value="0.7" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#101627" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#7DD3FC" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Close Window Button Style (Soft Crimson Obsidian Resting & Vibrant Hover) -->
+        <Style x:Key="GlassCloseButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#FDA4AF" />
+            <Setter Property="Background" Value="#241321" />
+            <Setter Property="BorderBrush" Value="#5C2338" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="GlowBorder" CornerRadius="99" Background="#33F43F5E" Opacity="0" IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <BlurEffect Radius="10" />
+                                </Border.Effect>
+                            </Border>
+                            <Border x:Name="ButtonBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="99">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="99"
+                                    Margin="-2"
+                                    BorderBrush="#FDA4AF"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#9F1239" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#FB7185" />
+                                <Setter TargetName="GlowBorder" Property="Opacity" Value="0.8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#881337" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#FDA4AF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Legacy Celestial Play/Pause Medallion Button Style (64x64) -->
+        <Style x:Key="CelestialPlayButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#080B16" />
+            <Setter Property="Background" Value="{StaticResource PearlMoonBrush}" />
+            <Setter Property="BorderBrush" Value="#BAE6FD" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="RootGrid" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse x:Name="OuterAura" Width="74" Height="74" Margin="-5" Opacity="0.65" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="#38BDF8" Offset="0.0" />
+                                        <GradientStop Color="#A855F7" Offset="0.55" />
+                                        <GradientStop Color="#00000000" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="14" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <Border x:Name="MedallionBorder"
+                                    Width="64" Height="64"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="32">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="16" ShadowDepth="0" Opacity="0.7" />
+                                </Border.Effect>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="36"
+                                    Margin="-4"
+                                    BorderBrush="#FDE68A"
+                                    BorderThickness="2"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OuterAura" Property="Opacity" Value="0.95" />
+                                <Setter TargetName="MedallionBorder" Property="BorderBrush" Value="#FFFFFF" />
+                                <Setter TargetName="MedallionBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#FFFFFF" Offset="0.0" />
+                                            <GradientStop Color="#BAE6FD" Offset="0.62" />
+                                            <GradientStop Color="#FDE68A" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="OuterAura" Property="Opacity" Value="0.45" />
+                                <Setter TargetName="RootGrid" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.94" ScaleY="0.94" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================= -->
+        <!-- CONCEPT A — LUNAR OBSIDIAN FLUENT CONTROL STYLES                  -->
+        <!-- ================================================================= -->
+
+        <!-- 1. Obsidian Play/Pause Medallion Button Style (48x48 Pearl-Cyan-Gold) -->
+        <Style x:Key="ObsidianPlayButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#080B16" />
+            <Setter Property="Background" Value="{StaticResource PearlMoonBrush}" />
+            <Setter Property="BorderBrush" Value="#E0F2FE" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="RootGrid" RenderTransformOrigin="0.5,0.5">
+                            <!-- Soft Luminous Cyan-Gold Halo -->
+                            <Ellipse x:Name="OuterAura" Margin="-5" Opacity="0.6" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="#38BDF8" Offset="0.0" />
+                                        <GradientStop Color="#88F6C86E" Offset="0.58" />
+                                        <GradientStop Color="#00000000" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="12" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+
+                            <!-- Primary 48x48 Pearl Medallion -->
+                            <Border x:Name="MedallionBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="99">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="14" ShadowDepth="0" Opacity="0.65" />
+                                </Border.Effect>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+
+                            <!-- Accessible Keyboard Focus Ring -->
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="99"
+                                    Margin="-4"
+                                    BorderBrush="#FDE68A"
+                                    BorderThickness="2"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OuterAura" Property="Opacity" Value="0.95" />
+                                <Setter TargetName="MedallionBorder" Property="BorderBrush" Value="#FFFFFF" />
+                                <Setter TargetName="MedallionBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#FFFFFF" Offset="0.0" />
+                                            <GradientStop Color="#BAE6FD" Offset="0.55" />
+                                            <GradientStop Color="#FDE68A" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="OuterAura" Property="Opacity" Value="0.45" />
+                                <Setter TargetName="RootGrid" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.93" ScaleY="0.93" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 2. Sidebar Navigation Button Style (Active via Tag="Active") -->
+        <Style x:Key="SidebarNavButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#A8B5CC" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Margin" Value="0,1.5" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="NavBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                            <Border x:Name="ActiveBar"
+                                    Width="3"
+                                    Height="18"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Margin="2,0,0,0"
+                                    CornerRadius="1.5"
+                                    Background="#38BDF8"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="8" ShadowDepth="0" Opacity="0.85" />
+                                </Border.Effect>
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="11"
+                                    Margin="-1"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#161E34" />
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="#283454" />
+                                <Setter Property="Foreground" Value="#F8FAFC" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#1B2642" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Active">
+                                <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="NavBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                            <GradientStop Color="#2B38BDF8" Offset="0.0" />
+                                            <GradientStop Color="#1F243B64" Offset="0.55" />
+                                            <GradientStop Color="#16192642" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="#5C38BDF8" />
+                                <Setter Property="Foreground" Value="#F8FAFC" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 3. Stage Tab RadioButton Style (Pill Tab Selector with Luminous Active Glass) -->
+        <Style x:Key="StageTabRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="Background" Value="#101526" />
+            <Setter Property="BorderBrush" Value="#242E4B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Border x:Name="TabBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="16"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="17"
+                                    Margin="-2"
+                                    BorderBrush="#7DD3FC"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#19223B" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#3B4D7A" />
+                                <Setter Property="Foreground" Value="#E2E8F0" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#273557" Offset="0.0" />
+                                            <GradientStop Color="#1B233D" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#7338BDF8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 4. Top Header Pill Button Style (Normal + Tag="Active" Toggle State) -->
+        <Style x:Key="TopPillButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="Background" Value="#13192C" />
+            <Setter Property="BorderBrush" Value="#2A3352" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="13,6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="PillBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="11"
+                                    Margin="-2"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="#1C2540" />
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="#38BDF8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="#101627" />
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="#7DD3FC" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Active">
+                                <Setter TargetName="PillBorder" Property="Background" Value="#1B2C4D" />
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="#38BDF8" />
+                                <Setter Property="Foreground" Value="#7DD3FC" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 5. Top Gold Pill Button Style (Starlight Champagne Accent CTA) -->
+        <Style x:Key="TopGoldPillButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource GoldLightBrush}" />
+            <Setter Property="Background" Value="{StaticResource GoldPillBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource GoldPillBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="GoldGlow" CornerRadius="10" Background="#26F6C86E" Opacity="0" IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <BlurEffect Radius="10" />
+                                </Border.Effect>
+                            </Border>
+                            <Border x:Name="PillBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="11"
+                                    Margin="-2"
+                                    BorderBrush="#FDE68A"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="#3D311B" />
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="#F6C86E" />
+                                <Setter TargetName="GoldGlow" Property="Opacity" Value="0.7" />
+                                <Setter Property="Foreground" Value="#FEF9C3" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="#272013" />
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="#FDE68A" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 6. Queue Action Button Style (+ Tệp, Mục, Xóa) -->
+        <Style x:Key="QueueActionButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="Background" Value="#141A2D" />
+            <Setter Property="BorderBrush" Value="#283352" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="9,5" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="ActionBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="9"
+                                    Margin="-2"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Background" Value="#1E2845" />
+                                <Setter TargetName="ActionBorder" Property="BorderBrush" Value="#38BDF8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Background" Value="#101526" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 7. Filter Pill RadioButton Style (Tất cả / Yêu thích) -->
+        <Style x:Key="FilterPillRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="Background" Value="#111627" />
+            <Setter Property="BorderBrush" Value="#242E4B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Border x:Name="FilterBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="9"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="10"
+                                    Margin="-2"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="FilterBorder" Property="Background" Value="#1A233C" />
+                                <Setter TargetName="FilterBorder" Property="BorderBrush" Value="#3D5280" />
+                                <Setter Property="Foreground" Value="#F1F5F9" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="FilterBorder" Property="Background" Value="#182C48" />
+                                <Setter TargetName="FilterBorder" Property="BorderBrush" Value="#5C38BDF8" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 8. Favorite Heart Button Style (Queue Row & Mini Dock) -->
+        <Style x:Key="FavoriteHeartButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="HeartBg"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="14"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="15"
+                                    Margin="-1"
+                                    BorderBrush="#F472B6"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeartBg" Property="Background" Value="#24F472B6" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HeartBg" Property="Background" Value="#3DF472B6" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 9. Synchronized Lyrics ListBoxItem Style -->
+        <Style x:Key="LyricsListBoxItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#7A89A8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="LyricBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter Margin="4,0,0,0"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="ActiveAccentBar"
+                                    Width="3"
+                                    HorizontalAlignment="Left"
+                                    Margin="2,7,0,7"
+                                    CornerRadius="1.5"
+                                    Background="#38BDF8"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="10" ShadowDepth="0" Opacity="0.9" />
+                                </Border.Effect>
+                            </Border>
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="11"
+                                    Margin="-1"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="LyricBorder" Property="Background" Value="#141C33" />
+                                <Setter Property="Foreground" Value="#CBD5E1" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ActiveAccentBar" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="LyricBorder" Property="Background" Value="#182542" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 10. Obsidian Dark ComboBox & CheckBox Styles (for Inline EQ & Settings) -->
+        <Style x:Key="ObsidianComboToggleStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ClickMode" Value="Press" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border x:Name="ToggleBorder" Background="#141A2D" BorderBrush="#2A3352"
+                                BorderThickness="1" CornerRadius="8">
+                            <TextBlock Text="▾" Foreground="#CBD5E1" FontSize="12"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Margin="0,0,10,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="Background" Value="#1C243E" />
+                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#38BDF8" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#38BDF8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ObsidianComboBoxStyle" TargetType="{x:Type ComboBox}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type ComboBoxItem}">
+                        <Setter Property="OverridesDefaultStyle" Value="True" />
+                        <Setter Property="Foreground" Value="#E2E8F0" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                                    <Border x:Name="ItemBorder" Background="Transparent" Padding="10,6" CornerRadius="6">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#1E2947" />
+                                            <Setter Property="Foreground" Value="#FFFFFF" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Foreground" Value="#38BDF8" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <ToggleButton Style="{StaticResource ObsidianComboToggleStyle}"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              IsHitTestVisible="False"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              Margin="10,0,26,0" />
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="9"
+                                    Margin="-2"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Background="#F50E1324" BorderBrush="#334161" BorderThickness="1"
+                                        CornerRadius="8" Padding="4" Margin="0,3,0,0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="4" Opacity="0.75" />
+                                    </Border.Effect>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ObsidianCheckBoxStyle" TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Grid Background="Transparent">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Grid Width="18" Height="18" Margin="0,0,8,0">
+                                    <Border x:Name="BoxBorder"
+                                            CornerRadius="5"
+                                            Background="#141A2D"
+                                            BorderBrush="#334161"
+                                            BorderThickness="1.5" />
+                                    <Path x:Name="CheckMark"
+                                          Data="M 4,9.5 L 7.5,13 L 14,5.5"
+                                          Stroke="#080B16"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Visibility="Collapsed" />
+                                    <Border x:Name="FocusRing"
+                                            CornerRadius="6"
+                                            Margin="-2"
+                                            BorderBrush="#7DD3FC"
+                                            BorderThickness="1.5"
+                                            Visibility="Collapsed"
+                                            IsHitTestVisible="False" />
+                                </Grid>
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="BoxBorder" Property="Background" Value="#38BDF8" />
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#7DD3FC" />
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#38BDF8" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================= -->
+        <!-- SLIDER STYLES (Stardust Gold Seekbar, Volume & 10-Band EQ)        -->
+        <!-- ================================================================= -->
+        <Style x:Key="StardustSliderThumbStyle" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Grid Width="18" Height="18">
+                            <!-- Starlight Cyan Halo -->
+                            <Border Width="14" Height="14" Background="#38BDF8" CornerRadius="7" Opacity="0.55">
+                                <Border.Effect>
+                                    <BlurEffect Radius="7" />
+                                </Border.Effect>
+                            </Border>
+                            <!-- Pearl Core -->
+                            <Border x:Name="ThumbCore" Width="11" Height="11" Background="#FFFFFF"
+                                    BorderBrush="#7DD3FC" BorderThickness="1.5" CornerRadius="6">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="6" ShadowDepth="0" />
+                                </Border.Effect>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbCore" Property="Width" Value="13" />
+                                <Setter TargetName="ThumbCore" Property="Height" Value="13" />
+                                <Setter TargetName="ThumbCore" Property="CornerRadius" Value="7" />
+                                <Setter TargetName="ThumbCore" Property="BorderBrush" Value="#FDE68A" />
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="ThumbCore" Property="Background" Value="#FDE68A" />
+                                <Setter TargetName="ThumbCore" Property="BorderBrush" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stardust Horizontal Seek Slider Style (Cyan -> Violet -> Gold) -->
+        <Style x:Key="StardustSliderStyle" TargetType="{x:Type Slider}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid VerticalAlignment="Center" MinHeight="20">
+                            <!-- Accessible Keyboard Focus Outline -->
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="8"
+                                    Margin="-3,0"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                            <!-- Track Background -->
+                            <Border Height="5" CornerRadius="2.5" Background="#1A2036"
+                                    BorderBrush="#2A3352" BorderThickness="1" />
+                            <!-- Active Track -->
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Height="5" CornerRadius="2.5"
+                                                        Background="{StaticResource StardustGoldGradientBrush}">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#38BDF8" BlurRadius="8" ShadowDepth="0" Opacity="0.55" />
+                                                    </Border.Effect>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Height="14" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource StardustSliderThumbStyle}" />
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Glass Crystal Volume Slider Style -->
+        <Style x:Key="GlassVolumeSliderStyle" TargetType="{x:Type Slider}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid VerticalAlignment="Center" MinHeight="18">
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="7"
+                                    Margin="-3,0"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                            <Border Height="4" CornerRadius="2" Background="#1C233B"
+                                    BorderBrush="#2A3352" BorderThickness="1" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Height="4" CornerRadius="2"
+                                                        Background="{StaticResource StardustGradientBrush}">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#38BDF8" BlurRadius="6" ShadowDepth="0" Opacity="0.6" />
+                                                    </Border.Effect>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Height="14" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Ellipse x:Name="VolThumb" Width="11" Height="11" Fill="#FFFFFF"
+                                                         Stroke="#38BDF8" StrokeThickness="1.5">
+                                                    <Ellipse.Effect>
+                                                        <DropShadowEffect Color="#38BDF8" BlurRadius="5" ShadowDepth="0" />
+                                                    </Ellipse.Effect>
+                                                </Ellipse>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="VolThumb" Property="Width" Value="13" />
+                                                        <Setter TargetName="VolThumb" Property="Height" Value="13" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Glass Crystal Vertical Slider Style for Equalizer (Preamp & 10 Bands) -->
+        <Style x:Key="EqVerticalSliderStyle" TargetType="{x:Type Slider}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Orientation" Value="Vertical" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid HorizontalAlignment="Center" MinWidth="22" SnapsToDevicePixels="True">
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="8"
+                                    Margin="0,-3"
+                                    BorderBrush="#38BDF8"
+                                    BorderThickness="1.5"
+                                    Visibility="Collapsed"
+                                    IsHitTestVisible="False" />
+                            <Border Width="4" CornerRadius="2" Background="#1C233B"
+                                    BorderBrush="#2A3352" BorderThickness="1" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Width="4" CornerRadius="2">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0.5,1.0" EndPoint="0.5,0.0">
+                                                            <GradientStop Color="#A855F7" Offset="0.0" />
+                                                            <GradientStop Color="#38BDF8" Offset="1.0" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#38BDF8" BlurRadius="6" ShadowDepth="0" Opacity="0.65" />
+                                                    </Border.Effect>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Width="14" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Ellipse x:Name="EqThumb" Width="13" Height="13" Fill="#FFFFFF"
+                                                         Stroke="#38BDF8" StrokeThickness="1.5">
+                                                    <Ellipse.Effect>
+                                                        <DropShadowEffect Color="#38BDF8" BlurRadius="6" ShadowDepth="0" />
+                                                    </Ellipse.Effect>
+                                                </Ellipse>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="EqThumb" Property="Stroke" Value="#F6C86E" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="EqThumb" Property="Fill" Value="#FDE68A" />
+                                                        <Setter TargetName="EqThumb" Property="Stroke" Value="#FFFFFF" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Celestial Progress Bar Style (Used by WatermarkRemoverWindow) -->
+        <Style x:Key="CelestialProgressBarStyle" TargetType="{x:Type ProgressBar}">
+            <Setter Property="Background" Value="#141A2D" />
+            <Setter Property="BorderBrush" Value="#2A3352" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4" />
+                            <Border x:Name="PART_Track" />
+                            <Border x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    Background="{StaticResource StardustGoldGradientBrush}"
+                                    CornerRadius="4">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="8" ShadowDepth="0" Opacity="0.7" />
+                                </Border.Effect>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Celestial Radio Button Style (Used by WatermarkRemoverWindow) -->
+        <Style x:Key="CelestialRadioButtonStyle" TargetType="{x:Type RadioButton}">
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <BulletDecorator Background="Transparent" VerticalAlignment="Center">
+                            <BulletDecorator.Bullet>
+                                <Grid Width="18" Height="18" Margin="0,0,8,0">
+                                    <Border x:Name="BulletBorder" CornerRadius="9"
+                                            Background="#141A2D" BorderBrush="#334161" BorderThickness="1.5" />
+                                    <Ellipse x:Name="BulletDot" Width="8" Height="8"
+                                             Fill="#38BDF8" Visibility="Collapsed">
+                                        <Ellipse.Effect>
+                                            <DropShadowEffect Color="#38BDF8" BlurRadius="6" ShadowDepth="0" />
+                                        </Ellipse.Effect>
+                                    </Ellipse>
+                                    <Border x:Name="FocusRing" CornerRadius="11" Margin="-2"
+                                            BorderBrush="#7DD3FC" BorderThickness="1.5"
+                                            Visibility="Collapsed" IsHitTestVisible="False" />
+                                </Grid>
+                            </BulletDecorator.Bullet>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </BulletDecorator>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="BulletBorder" Property="BorderBrush" Value="#38BDF8" />
+                                <Setter TargetName="BulletDot" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BulletBorder" Property="BorderBrush" Value="#7DD3FC" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Application.Resources>
+</Application>

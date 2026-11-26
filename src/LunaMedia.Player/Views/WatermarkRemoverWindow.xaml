@@ -1,0 +1,692 @@
+<Window x:Class="LunaMedia.Player.Views.WatermarkRemoverWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Xóa Watermark Video — LunaKG" Height="700" Width="980"
+        MinWidth="860" MinHeight="620"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI, Segoe UI Variable Display, sans-serif"
+        Foreground="#F8FAFC">
+
+    <Window.Resources>
+        <!-- ProgressBar style supporting smooth animated IsIndeterminate shimmer via PART_GlowRect -->
+        <Style x:Key="WatermarkProgressBarStyle" TargetType="{x:Type ProgressBar}" BasedOn="{StaticResource CelestialProgressBarStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                        <Grid ClipToBounds="True">
+                            <Border x:Name="PART_Track"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4" />
+                            <Border x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    Background="{StaticResource StardustGoldGradientBrush}"
+                                    CornerRadius="4"
+                                    ClipToBounds="True">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="8" ShadowDepth="0" Opacity="0.7" />
+                                </Border.Effect>
+                                <Border x:Name="PART_GlowRect"
+                                        Width="140"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource StardustGoldGradientBrush}"
+                                        CornerRadius="4"
+                                        Visibility="Collapsed" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsIndeterminate" Value="True">
+                                <Setter TargetName="PART_Indicator" Property="Background" Value="Transparent" />
+                                <Setter TargetName="PART_Indicator" Property="Effect" Value="{x:Null}" />
+                                <Setter TargetName="PART_GlowRect" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Root Margin for DropShadow -->
+    <Grid Margin="16">
+        <!-- Floating Glass Shell Border -->
+        <Border x:Name="RootWindowBorder"
+                CornerRadius="24"
+                BorderBrush="{StaticResource GlassPrismBorderBrush}"
+                BorderThickness="1.2"
+                MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+            <!-- Deep Cosmic Radial Background -->
+            <Border.Background>
+                <RadialGradientBrush Center="0.35, 0.45" RadiusX="0.85" RadiusY="0.85">
+                    <GradientStop Color="#191438" Offset="0.0" />
+                    <GradientStop Color="#0F0C24" Offset="0.5" />
+                    <GradientStop Color="#070814" Offset="1.0" />
+                </RadialGradientBrush>
+            </Border.Background>
+
+            <!-- Outer Drop Shadow -->
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="26" ShadowDepth="8" Opacity="0.85" />
+            </Border.Effect>
+
+            <Grid Margin="22,16,22,20">
+                <Grid.RowDefinitions>
+                    <!-- Top Window Title Bar -->
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <!-- Video File Selection Bar -->
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <!-- Main Body: Video Preview & Settings Panel -->
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="14" />
+                    <!-- Bottom Execution & Progress Bar -->
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- ===================================================== -->
+                <!-- 1. TOP WINDOW TITLE BAR                               -->
+                <!-- ===================================================== -->
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="32" Height="32" CornerRadius="16" Background="#241B46"
+                                BorderBrush="#818CF8" BorderThickness="1.2" Margin="0,0,10,0">
+                            <TextBlock Text="✨" FontSize="15" Foreground="{StaticResource GoldLightBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="XÓA WATERMARK VIDEO" FontSize="14" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="Tẩy xóa logo, watermark và phụ đề video tự động" FontSize="11"
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- System Usage Monitor (CPU / RAM / GPU, cập nhật mỗi giây) -->
+                        <Border x:Name="SystemUsageChip"
+                                Background="{StaticResource GlassBackdropBrush}"
+                                BorderBrush="{StaticResource GlassBorderBrush}"
+                                BorderThickness="1" CornerRadius="10"
+                                Padding="10,4" Margin="0,0,10,0" VerticalAlignment="Center"
+                                AutomationProperties.Name="Mức sử dụng CPU, RAM và GPU của hệ thống"
+                                ToolTip="Đang đo mức sử dụng tài nguyên...">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="CPU" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="CpuUsageText" Text="—" FontSize="11" FontWeight="Bold"
+                                           Margin="4,0,0,0" MinWidth="30" VerticalAlignment="Center" />
+                                <TextBlock Text="RAM" FontSize="10.5" FontWeight="SemiBold" Margin="8,0,0,0"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="RamUsageText" Text="—" FontSize="11" FontWeight="Bold"
+                                           Margin="4,0,0,0" MinWidth="30" VerticalAlignment="Center" />
+                                <TextBlock Text="GPU" FontSize="10.5" FontWeight="SemiBold" Margin="8,0,0,0"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="GpuUsageText" Text="—" FontSize="11" FontWeight="Bold"
+                                           Margin="4,0,0,0" MinWidth="30" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Minimize Button -->
+                        <Button x:Name="MinimizeButton" Style="{StaticResource GlassOrbButtonStyle}"
+                                Click="Minimize_Click" ToolTip="Thu nhỏ"
+                                Margin="0,0,6,0" Content="—" FontSize="12" />
+
+                        <!-- Close Button -->
+                        <Button x:Name="CloseButton" Style="{StaticResource GlassCloseButtonStyle}"
+                                Click="Close_Click" ToolTip="Đóng" Content="✕" FontSize="13" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- ===================================================== -->
+                <!-- 2. VIDEO FILE SELECTION BAR                           -->
+                <!-- ===================================================== -->
+                <Border Grid.Row="2" Background="{StaticResource GlassBackdropBrush}"
+                        BorderBrush="{StaticResource GlassBorderBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="12,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Browse Button -->
+                        <Button x:Name="BrowseButton" Grid.Column="0"
+                                Content="📁 Chọn Video..." Click="BrowseButton_Click"
+                                Padding="14,7" FontSize="12" />
+
+                        <!-- Selected Video File Path Display -->
+                        <TextBlock x:Name="VideoPathText" Grid.Column="2"
+                                   Text="Chưa chọn video nào. Vui lòng chọn tệp video MP4, MKV, AVI hoặc MOV."
+                                   FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </Border>
+
+                <!-- ===================================================== -->
+                <!-- 3. MAIN BODY: PREVIEW & SETTINGS                     -->
+                <!-- ===================================================== -->
+                <Grid Grid.Row="4">
+                    <Grid.ColumnDefinitions>
+                        <!-- Preview Canvas Area + Timeline Scrubber (Left) -->
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <!-- Tool & Options Sidebar (Right) -->
+                        <ColumnDefinition Width="324" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Column: Video Preview Frame + Preview Timeline Scrubber -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Video Preview Frame with Interactive Selection Canvas -->
+                        <Border Grid.Row="0" Background="#090A14"
+                                BorderBrush="{StaticResource GlassBorderBrush}"
+                                BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+                            <Viewbox Stretch="Uniform" ClipToBounds="True">
+                                <Grid x:Name="PreviewContainer" Width="1280" Height="720">
+                                    <!-- Image and selection layers share the video's exact aspect ratio. -->
+                                    <Image x:Name="PreviewImage" Stretch="Fill" />
+
+                                    <!-- Saved Multi-Box Overlay Layer (Gold Boxes + Number Tags, Non-Interactive) -->
+                                    <Canvas x:Name="SavedBoxesCanvas" Width="1280" Height="720"
+                                            IsHitTestVisible="False" ClipToBounds="True" />
+
+                                    <!-- Active Selection Drawing Layer -->
+                                    <Canvas x:Name="PreviewCanvas" Width="1280" Height="720"
+                                            Background="Transparent" Cursor="Cross" Focusable="True"
+                                            MouseDown="PreviewCanvas_MouseDown"
+                                            MouseMove="PreviewCanvas_MouseMove"
+                                            MouseUp="PreviewCanvas_MouseUp"
+                                            SizeChanged="PreviewCanvas_SizeChanged"
+                                            ClipToBounds="True">
+                                        <Rectangle x:Name="SelectionRectangle"
+                                                   Stroke="#38BDF8" StrokeThickness="2.5"
+                                                   StrokeDashArray="4,2" Fill="#3038BDF8"
+                                                   Visibility="Collapsed" />
+                                    </Canvas>
+
+                                    <!-- Placeholder when no frame is loaded -->
+                                    <StackPanel x:Name="PlaceholderPanel" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                IsHitTestVisible="False">
+                                        <TextBlock Text="🎬" FontSize="46" HorizontalAlignment="Center" Opacity="0.45" />
+                                        <TextBlock Text="Chưa có khung hình video" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                        <TextBlock Text="Nhấp '📁 Chọn Video...' để nạp khung hình xem trước" FontSize="11"
+                                                   Foreground="#64748B" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Viewbox>
+                        </Border>
+
+                        <!-- Compact Dark-Glass Preview Timeline Scrubber + 1-Click Range Controls -->
+                        <Border x:Name="PreviewTimelineBar"
+                                Grid.Row="2"
+                                Background="{StaticResource GlassBackdropBrush}"
+                                BorderBrush="{StaticResource GlassBorderBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="12,8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="6" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Row 0: Slider + Range Highlight Overlay + Timestamp -->
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="Khung mẫu:"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,0" />
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <Slider x:Name="PreviewTimeSlider"
+                                                Style="{StaticResource StardustSliderStyle}"
+                                                AutomationProperties.Name="Thanh tua khung hình xem trước"
+                                                IsMoveToPointEnabled="True"
+                                                IsEnabled="False"
+                                                Minimum="0" Maximum="1" Value="0"
+                                                VerticalAlignment="Center"
+                                                ValueChanged="PreviewTimeSlider_ValueChanged" />
+
+                                        <!-- Dedicated Range Highlight Track directly under the scrubber -->
+                                        <Grid Margin="6,2,6,0" Height="4" IsHitTestVisible="False">
+                                            <Border Background="#1B233D" CornerRadius="2" />
+                                            <Canvas x:Name="TimelineRangeHighlightCanvas"
+                                                    Height="4"
+                                                    ClipToBounds="True"
+                                                    SizeChanged="TimelineRangeHighlightCanvas_SizeChanged">
+                                                <Border x:Name="TimelineRangeHighlightBar"
+                                                        Height="4"
+                                                        CornerRadius="2"
+                                                        Background="#F6C86E"
+                                                        Visibility="Collapsed" />
+                                            </Canvas>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <TextBlock x:Name="PreviewTimeText"
+                                               Grid.Column="2"
+                                               Text="00:00 / 00:00"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{StaticResource CyanBrush}"
+                                               VerticalAlignment="Center"
+                                               MinWidth="84" TextAlignment="Right"
+                                               Margin="10,0,0,0" />
+                                </Grid>
+
+                                <!-- Row 2: 1-Click Start/End/Full-Video Buttons & Range Summary -->
+                                <DockPanel Grid.Row="2" LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="SetStartTimeButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="[ Đặt đầu"
+                                                Click="SetStartTimeButton_Click"
+                                                IsEnabled="False"
+                                                Padding="9,3.5" FontSize="10.5"
+                                                ToolTip="Đặt mốc giây hiện tại làm thời điểm bắt đầu xóa" />
+                                        <Button x:Name="SetEndTimeButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="Đặt cuối ]"
+                                                Click="SetEndTimeButton_Click"
+                                                IsEnabled="False"
+                                                Padding="9,3.5" FontSize="10.5" Margin="6,0,0,0"
+                                                ToolTip="Đặt mốc giây hiện tại làm thời điểm kết thúc xóa" />
+                                        <Button x:Name="ClearTimeRangeButton"
+                                                Style="{StaticResource QueueActionButtonStyle}"
+                                                Content="Toàn video"
+                                                Click="ClearTimeRangeButton_Click"
+                                                IsEnabled="False"
+                                                Padding="9,3.5" FontSize="10.5" Margin="6,0,0,0"
+                                                ToolTip="Xóa giới hạn khoảng giây (áp dụng cho toàn bộ video)" />
+                                    </StackPanel>
+
+                                    <TextBlock x:Name="ActiveRangeSummaryText"
+                                               Text="Khoảng chọn: Toàn video"
+                                               FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Right"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="10,0,0,0" />
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Settings & Quick Presets Sidebar (Scrollable so nothing clips at 620px height) -->
+                    <Border Grid.Column="2" Background="{StaticResource GlassBackdropBrush}"
+                            BorderBrush="{StaticResource GlassBorderBrush}"
+                            BorderThickness="1" CornerRadius="16" Padding="14,12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,0,4,0">
+                                <!-- 0. Auto Hardware Profile Banner & Perf Profile Selector -->
+                                <Border x:Name="HardwareProfileBanner"
+                                        Background="#12172B" BorderBrush="#2C3A63"
+                                        BorderThickness="1" CornerRadius="10" Padding="10,8"
+                                        Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock x:Name="HardwareSummaryText"
+                                                   Text="⚡ Đang nhận diện phần cứng (CPU · RAM · GPU)..."
+                                                   FontSize="10.5" FontWeight="Bold"
+                                                   Foreground="#7DD3FC"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock x:Name="HardwareRecommendationText"
+                                                   Text="Tự động tối ưu phân tải theo cấu hình máy."
+                                                   FontSize="10"
+                                                   Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,3,0,7" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="Mức phân tải:"
+                                                       FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <ComboBox x:Name="PerfProfileComboBox"
+                                                      Grid.Column="2"
+                                                      Style="{StaticResource ObsidianComboBoxStyle}"
+                                                      Height="26" FontSize="11"
+                                                      ToolTip="Chọn mức phân tải CPU / RAM / GPU"
+                                                      AutomationProperties.Name="Mức phân tải phần cứng"
+                                                      SelectionChanged="PerfProfileComboBox_SelectionChanged">
+                                                <ComboBoxItem Content="Tự động (Khuyến nghị)" Tag="Auto" IsSelected="True" />
+                                                <ComboBoxItem Content="Êm máy (Tiết kiệm)" Tag="Eco" />
+                                                <ComboBoxItem Content="Tối đa tốc độ" Tag="Max" />
+                                            </ComboBox>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 1. Quick Corner Selection Buttons -->
+                                <TextBlock Text="✦ CHỌN NHANH VỊ TRÍ GÓC" FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{StaticResource AccentBrush}" Margin="0,0,0,7" />
+                                <UniformGrid Columns="2" Rows="2" Margin="0,0,0,8">
+                                    <Button x:Name="TopLeftButton" Content="↖ Trên-Trái" Click="TopLeftButton_Click"
+                                            Padding="8,5" FontSize="11" Margin="0,0,4,4" />
+                                    <Button x:Name="TopRightButton" Content="↗ Trên-Phải" Click="TopRightButton_Click"
+                                            Padding="8,5" FontSize="11" Margin="4,0,0,4" />
+                                    <Button x:Name="BottomLeftButton" Content="↙ Dưới-Trái" Click="BottomLeftButton_Click"
+                                            Padding="8,5" FontSize="11" Margin="0,4,4,0" />
+                                    <Button x:Name="BottomRightButton" Content="↘ Dưới-Phải" Click="BottomRightButton_Click"
+                                            Padding="8,5" FontSize="11" Margin="4,4,0,0" />
+                                </UniformGrid>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="6" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="AutoDetectButton"
+                                            Grid.Column="0"
+                                            Style="{StaticResource QueueActionButtonStyle}"
+                                            Content="✨ Quét toàn khung"
+                                            Click="AutoDetectButton_Click"
+                                            Background="#12223C"
+                                            BorderBrush="#38BDF8"
+                                            Foreground="#E0F2FE"
+                                            Padding="8,6" FontSize="11" FontWeight="SemiBold"
+                                            AutomationProperties.Name="Tự nhận diện toàn khung hình"
+                                            ToolTip="Tự động quét logo, watermark bán trong suốt hoặc chữ trên toàn bộ khung hình video, điền sẵn hộp vùng xóa, khoảng giây và gợi ý chế độ chuyển động." />
+                                    <Button x:Name="AutoDetectRoiButton"
+                                            Grid.Column="2"
+                                            Style="{StaticResource QueueActionButtonStyle}"
+                                            Content="◈ Trong vùng khoanh"
+                                            Click="AutoDetectRoiButton_Click"
+                                            IsEnabled="False"
+                                            Background="#15262B"
+                                            BorderBrush="#2DD4BF"
+                                            Foreground="#CCFBF1"
+                                            Padding="8,6" FontSize="11" FontWeight="SemiBold"
+                                            AutomationProperties.Name="Tự nhận diện bên trong vùng vừa khoanh"
+                                            ToolTip="Quét xuyên suốt toàn bộ thời lượng video bên trong vùng bạn vừa khoanh để lưu sẵn tọa độ watermark theo từng khung hình (bỏ qua phần còn lại của khung hình)." />
+                                </Grid>
+
+                                <CheckBox x:Name="AutoDetectCurrentFrameCheckBox"
+                                          Style="{StaticResource ObsidianCheckBoxStyle}"
+                                          FontSize="10.5" FontWeight="Normal"
+                                          Foreground="{StaticResource MutedBrush}"
+                                          Margin="0,0,0,10"
+                                          AutomationProperties.Name="Chỉ quét tại khung hình đang xem"
+                                          ToolTip="Mặc định quét thông minh toàn video. Bật tùy chọn này khi chỉ muốn tìm chữ cứng hoặc banner đang hiển thị tại mốc giây khung mẫu.">
+                                    <TextBlock Text="Chỉ quét tại khung hình đang xem" TextWrapping="Wrap" />
+                                </CheckBox>
+
+                                <!-- 2. Coordinates Display & Multi-Box Controls -->
+                                <Border Background="#15122B" BorderBrush="#352D5E"
+                                        BorderThickness="1" CornerRadius="10" Padding="10,8"
+                                        Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="✦ TỌA ĐỘ VÙNG CHỌN (PIXEL GỐC)" FontSize="10" FontWeight="Bold"
+                                                   Foreground="{StaticResource CyanBrush}" />
+                                        <TextBlock x:Name="CoordinatesText"
+                                                   Text="Vùng chọn: x=0, y=0, w=0, h=0"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="#F8FAFC" Margin="0,4,0,0" />
+
+                                        <!-- Per-Region Time Range Inputs (Từ / Đến) -->
+                                        <Grid Margin="0,7,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0"
+                                                       Text="Từ:"
+                                                       FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       VerticalAlignment="Center" Margin="0,0,5,0" />
+
+                                            <Border Grid.Column="1"
+                                                    Background="#0D1222" BorderBrush="#2E3B61"
+                                                    BorderThickness="1" CornerRadius="7" Padding="6,3">
+                                                <Grid>
+                                                    <TextBlock x:Name="StartTimePlaceholder"
+                                                               Text="00:00"
+                                                               FontSize="11" Foreground="#64748B"
+                                                               VerticalAlignment="Center"
+                                                               IsHitTestVisible="False" />
+                                                    <TextBox x:Name="StartTimeBox"
+                                                             Background="Transparent" BorderThickness="0"
+                                                             Foreground="#F8FAFC" CaretBrush="#38BDF8"
+                                                             FontSize="11" VerticalAlignment="Center"
+                                                             IsEnabled="False"
+                                                             ToolTip="Giây bắt đầu (vd: 12.5 hoặc 00:12; để trống = từ đầu video)"
+                                                             AutomationProperties.Name="Thời điểm bắt đầu xóa watermark"
+                                                             TextChanged="TimeRangeBox_TextChanged"
+                                                             LostFocus="TimeRangeBox_LostFocus"
+                                                             KeyDown="TimeRangeBox_KeyDown" />
+                                                </Grid>
+                                            </Border>
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="Đến:"
+                                                       FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       VerticalAlignment="Center" Margin="8,0,5,0" />
+
+                                            <Border Grid.Column="3"
+                                                    Background="#0D1222" BorderBrush="#2E3B61"
+                                                    BorderThickness="1" CornerRadius="7" Padding="6,3">
+                                                <Grid>
+                                                    <TextBlock x:Name="EndTimePlaceholder"
+                                                               Text="Toàn bộ"
+                                                               FontSize="11" Foreground="#64748B"
+                                                               VerticalAlignment="Center"
+                                                               IsHitTestVisible="False" />
+                                                    <TextBox x:Name="EndTimeBox"
+                                                             Background="Transparent" BorderThickness="0"
+                                                             Foreground="#F8FAFC" CaretBrush="#38BDF8"
+                                                             FontSize="11" VerticalAlignment="Center"
+                                                             IsEnabled="False"
+                                                             ToolTip="Giây kết thúc (vd: 25 hoặc 00:25; để trống = đến hết video)"
+                                                             AutomationProperties.Name="Thời điểm kết thúc xóa watermark"
+                                                             TextChanged="TimeRangeBox_TextChanged"
+                                                             LostFocus="TimeRangeBox_LostFocus"
+                                                             KeyDown="TimeRangeBox_KeyDown" />
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button x:Name="AddBoxButton"
+                                                    Grid.Column="0"
+                                                    Style="{StaticResource QueueActionButtonStyle}"
+                                                    Content="＋ Lưu vùng"
+                                                    Click="AddBoxButton_Click"
+                                                    Padding="8,5" FontSize="11"
+                                                    ToolTip="Lưu vùng chọn hiện tại để xóa đồng thời nhiều logo (tối đa 6 vùng)" />
+
+                                            <Button x:Name="ClearBoxesButton"
+                                                    Grid.Column="2"
+                                                    Style="{StaticResource QueueActionButtonStyle}"
+                                                    Content="Xóa vùng phụ"
+                                                    Click="ClearBoxesButton_Click"
+                                                    IsEnabled="False"
+                                                    Padding="8,5" FontSize="11"
+                                                    ToolTip="Xóa tất cả vùng phụ đã lưu" />
+                                        </Grid>
+
+                                        <!-- Saved Regions Summary Chips -->
+                                        <WrapPanel x:Name="SavedBoxesWrapPanel"
+                                                   Orientation="Horizontal"
+                                                   Margin="0,7,0,0"
+                                                   Visibility="Collapsed" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 3. Watermark Motion Type Selector -->
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="✦ LOẠI WATERMARK" FontSize="10.5" FontWeight="Bold"
+                                               Foreground="{StaticResource GoldLightBrush}" Margin="0,0,0,7" />
+
+                                    <RadioButton x:Name="StaticWatermarkRadio"
+                                                 Style="{StaticResource CelestialRadioButtonStyle}"
+                                                 IsChecked="True" GroupName="WatermarkMotionGroup"
+                                                 Checked="WatermarkMotionRadio_Changed"
+                                                 Margin="0,0,0,6">
+                                        <TextBlock Text="Cố định (1 hoặc nhiều vị trí tĩnh)"
+                                                   TextWrapping="Wrap" />
+                                    </RadioButton>
+
+                                    <RadioButton x:Name="DynamicWatermarkRadio"
+                                                 Style="{StaticResource CelestialRadioButtonStyle}"
+                                                 GroupName="WatermarkMotionGroup"
+                                                 Checked="WatermarkMotionRadio_Changed"
+                                                 Margin="0,0,0,4">
+                                        <TextBlock Text="Chuyển động (Nhảy góc / Trôi / Ẩn-Hiện)"
+                                                   TextWrapping="Wrap" />
+                                    </RadioButton>
+                                    <TextBlock Text="• Tua thanh dưới ảnh tới khung hình thấy rõ logo rồi khoanh mẫu; tự bám toàn video."
+                                               FontSize="10" Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap" Margin="26,0,0,0" />
+                                </StackPanel>
+
+                                <!-- 4. Mode Selection (RadioButtons) -->
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="✦ CHẾ ĐỘ XÓA WATERMARK" FontSize="10.5" FontWeight="Bold"
+                                               Foreground="{StaticResource AccentBrush}" Margin="0,0,0,7" />
+
+                                    <RadioButton x:Name="FastModeRadio"
+                                                 Style="{StaticResource CelestialRadioButtonStyle}"
+                                                 IsChecked="True" GroupName="RemoverModeGroup"
+                                                 Click="ModeRadio_Click"
+                                                 Margin="0,0,0,4">
+                                        <TextBlock Text="Chế độ Siêu Tốc 2.0 (Smart Contour &amp; Khử Alpha)"
+                                                   TextWrapping="Wrap" />
+                                    </RadioButton>
+                                    <TextBlock Text="• Tự tách viền logo &amp; khử mờ bán trong suốt siêu tốc (không làm nhòe cả ô chữ nhật)."
+                                               FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="26,0,0,8" />
+
+                                    <RadioButton x:Name="BalancedModeRadio"
+                                                 Style="{StaticResource CelestialRadioButtonStyle}"
+                                                 GroupName="RemoverModeGroup"
+                                                 Click="ModeRadio_Click"
+                                                 Margin="0,0,0,4">
+                                        <TextBlock Text="Chế độ Cân Bằng 3.5 (Lai CPU + GPU · Nhanh &amp; Nét)"
+                                                   TextWrapping="Wrap" />
+                                    </RadioButton>
+                                    <TextBlock Text="• Chia tải CPU + GPU, nhanh gấp 3×–5× AI, chạy mượt cả máy không card NVIDIA."
+                                               FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="26,0,0,8" />
+
+                                    <RadioButton x:Name="AiModeRadio"
+                                                 Style="{StaticResource CelestialRadioButtonStyle}"
+                                                 GroupName="RemoverModeGroup"
+                                                 Click="ModeRadio_Click"
+                                                 Margin="0,0,0,4">
+                                        <TextBlock Text="Chế độ AI 3.0 (ProPainter · Chất lượng cao nhất)"
+                                                   TextWrapping="Wrap" />
+                                    </RadioButton>
+                                    <TextBlock Text="• Mặt nạ ôm khít logo + khử Alpha + chống bóng ma chuyển cảnh trên GPU CUDA."
+                                               FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="26,0,0,0" />
+                                </StackPanel>
+
+                                <!-- 5. Quick Tips -->
+                                <Border Background="#100E22" BorderBrush="#262145"
+                                        BorderThickness="1" CornerRadius="10" Padding="9,8">
+                                    <StackPanel>
+                                        <TextBlock Text="✦ MẸO SỬ DỤNG:" FontSize="10" FontWeight="Bold" Foreground="#F6C86E" />
+                                        <TextBlock Text="• Kéo thả trực tiếp trên ảnh để khoanh logo; bấm '＋ Lưu vùng' nếu video có nhiều logo cùng lúc."
+                                                   FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                        <TextBlock Text="• Với logo nhảy góc hoặc trôi, tua thanh khung mẫu tới giây thấy rõ logo rồi chọn chế độ Chuyển động."
+                                                   FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- ===================================================== -->
+                <!-- 4. BOTTOM EXECUTION & PROGRESS BAR                    -->
+                <!-- ===================================================== -->
+                <Border Grid.Row="6" Background="{StaticResource GlassBackdropBrush}"
+                        BorderBrush="{StaticResource GlassBorderBrush}"
+                        BorderThickness="1" CornerRadius="16" Padding="16,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0: Action Buttons & Status Text -->
+                        <DockPanel Grid.Row="0">
+                            <!-- Action Buttons (Cancel + Start) -->
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="CancelButton"
+                                        Content="✕ Hủy"
+                                        Click="CancelButton_Click"
+                                        Visibility="Collapsed"
+                                        Background="#4C152B"
+                                        BorderBrush="#F43F5E"
+                                        Foreground="#FFF1F2"
+                                        FontWeight="SemiBold" FontSize="12.5"
+                                        Padding="14,9" Margin="0,0,10,0"
+                                        ToolTip="Hủy tiến trình xóa watermark đang chạy"
+                                        AutomationProperties.Name="Hủy tiến trình xóa watermark" />
+
+                                <Button x:Name="StartButton"
+                                        Content="✨ BẮT ĐẦU XÓA WATERMARK &amp; XUẤT FILE"
+                                        Click="StartButton_Click"
+                                        Background="{StaticResource PearlMoonBrush}"
+                                        Foreground="#0F172A"
+                                        FontWeight="Bold" FontSize="12.5"
+                                        Padding="18,9" BorderThickness="0">
+                                    <Button.Effect>
+                                        <DropShadowEffect Color="#38BDF8" BlurRadius="12" ShadowDepth="0" Opacity="0.8" />
+                                    </Button.Effect>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Status Text -->
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="TRẠNG THÁI:" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock x:Name="StatusText" Text="Sẵn sàng."
+                                           FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource CyanBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Row 2: Progress Bar -->
+                        <ProgressBar x:Name="ProgressBar" Grid.Row="2"
+                                     Style="{StaticResource WatermarkProgressBarStyle}"
+                                     Minimum="0" Maximum="100" Value="0" Height="8" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,20 @@
+# Các thư viện phụ thuộc cho ProPainter Watermark Remover
+torch>=2.0.0
+torchvision>=0.15.0
+av
+addict
+future
+numpy
+scipy
+opencv-python
+matplotlib
+scikit-image
+imageio
+imageio-ffmpeg
+einops
+timm
+tqdm
+Pillow
+PyYAML
+requests
+yapf
